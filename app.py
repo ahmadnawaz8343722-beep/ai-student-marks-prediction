@@ -2,25 +2,80 @@ import csv
 import streamlit as st
 
 # Page config for clean mobile app look
-st.set_page_config(page_title="AI Student Marks Prediction", page_icon="🎓")
+st.set_page_config(page_title="AI Student Marks Prediction", page_icon="🎓", layout="centered")
 
-# Hide Fork, GitHub icon, and bottom Streamlit badge (keep 3-dots menu)
-hide_streamlit_style = """
+# Professional Mobile UI + Hide bottom Streamlit/GitHub badges & title link icon
+custom_mobile_css = """
     <style>
-    [data-testid="stToolbarActions"] {
-        display: none !important;
-    }
+    /* Upar wala Fork aur GitHub icon hide (3 dots menu baqi rahega) */
+    [data-testid="stToolbarActions"],
     .stAppDeployButton {
         display: none !important;
     }
-    footer {visibility: hidden;}
-    div[data-testid="stStatusWidget"] {visibility: hidden;}
-    div[class*="viewerBadge"] {display: none !important;}
+
+    /* Title ke saath jo chhota link icon (🔗) aata hai usay hide karein */
+    [data-testid="stHeaderActionElements"],
+    .stMarkdown a[href^="#"] {
+        display: none !important;
+    }
+
+    /* Neeche wala Blue Avatar aur Red Streamlit Crown Badge poori tarah hide karein */
+    footer,
+    [data-testid="stFooter"],
+    [data-testid="stStatusWidget"],
+    [data-testid="stDecoration"],
+    div[class*="viewerBadge"],
+    div[class*="profileContainer"],
+    div[class*="hostedWithStreamlit"],
+    a[href*="streamlit.io"],
+    a[href*="share.streamlit.io"] {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        height: 0 !important;
+        width: 0 !important;
+        pointer-events: none !important;
+    }
+
+    /* Mobile screen par top padding kam aur clean layout */
+    .block-container {
+        padding-top: 1.5rem !important;
+        padding-bottom: 2rem !important;
+    }
+
+    /* Predict Button ko full-width aur professional look dein */
+    div.stButton > button {
+        width: 100%;
+        border-radius: 10px;
+        padding: 0.65rem 1rem;
+        font-weight: 600;
+        font-size: 1rem;
+        background: linear-gradient(90deg, #10b981, #059669);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    div.stButton > button:hover {
+        background: linear-gradient(90deg, #059669, #047857);
+        color: white;
+    }
     </style>
 """
-st.markdown(hide_streamlit_style, unsafe_allow_html=True)
+st.markdown(custom_mobile_css, unsafe_allow_html=True)
 
-st.title("🎓 AI Student Marks Prediction System")
+# Clean Professional App Header
+st.markdown(
+    """
+    <div style="text-align: center; padding: 10px 0 18px 0;">
+        <div style="font-size: 2.4rem;">🎓</div>
+        <h2 style="margin: 4px 0; font-weight: 700;">AI Student Marks Prediction</h2>
+        <p style="color: #9ca3af; font-size: 0.92rem; margin: 0;">
+            Smart Academic Score Predictor & AI Study Coach
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # Load dataset and train Linear Regression model (y = mx + b)
 hours_list = []
@@ -44,7 +99,7 @@ b = mean_y - m * mean_x
 
 # User Inputs
 study_hours = st.number_input(
-    "Student ne kitne ghante parhai ki?",
+    "📚 Rozana kitne ghante parhai ki? (Study Hours)",
     min_value=0.0,
     max_value=24.0,
     value=6.5,
@@ -52,24 +107,39 @@ study_hours = st.number_input(
 )
 
 target_marks = st.slider(
-    "Apne Target Marks (%) select karein:",
+    "🎯 Apne Target Marks (%) select karein:",
     min_value=40,
     max_value=100,
     value=85,
     step=5,
 )
 
+st.write("")
 if st.button("Predict Marks & Get AI Plan"):
-    # Forward Prediction (clamped between 0 and 100)
     raw_predicted = m * study_hours + b
     predicted = max(0.0, min(100.0, raw_predicted))
 
-    st.success(f"📊 Predicted Marks: **{predicted:.2f}%**")
+    # Highlighted Score Card
+    st.markdown(
+        f"""
+        <div style="
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            margin-top: 10px;
+        ">
+            <div style="font-size: 0.9rem; color: #a7f3d0;">Predicted Exam Score</div>
+            <div style="font-size: 2.2rem; font-weight: 800; color: #10b981;">{predicted:.2f}%</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     st.divider()
     st.subheader("🧠 AI Study Plan & Target Marks Coach")
 
-    # Performance Category & Smart Study Advice
     if predicted < 50:
         st.error("⚠️ **Status: High Risk (Needs Immediate Focus)**")
         st.write(
